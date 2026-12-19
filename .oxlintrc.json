@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/@effect/tsgo/oxlint-schema.json",
+  "extends": [
+    "./node_modules/@effect/tsgo/oxlint-presets/recommended.json",
+    "./node_modules/effect-config/oxlint/base.json"
+  ],
+  "overrides": [
+    {
+      "files": ["{packages,apps}/*/src/**/*.{ts,tsx}"],
+      "rules": {
+        "effecttsgo/process-env": "error",
+        "effecttsgo/global-console": "error",
+        "effecttsgo/strict-effect-provide": "error"
+      }
+    }
+  ]
+}

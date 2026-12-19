@@ -1,0 +1,49 @@
+{
+  "name": "list-bash-commands",
+  "version": "0.1.0",
+  "description": "List every command that Bash could start from a text, without running any of it.",
+  "keywords": [
+    "bash",
+    "parser",
+    "shell",
+    "security",
+    "hooks",
+    "claude-code",
+    "coding-agents",
+    "effect"
+  ],
+  "homepage": "https://github.com/MaxFabian25/guard-tools/tree/main/packages/list-bash-commands#readme",
+  "bugs": "https://github.com/MaxFabian25/guard-tools/issues",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MaxFabian25/guard-tools.git",
+    "directory": "packages/list-bash-commands"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/ListBashCommands.d.ts",
+      "default": "./dist/ListBashCommands.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "effect-tsgo tsc -p tsconfig.build.json",
+    "prepack": "bun run build"
+  },
+  "dependencies": {
+    "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "@effect/platform-bun": "4.2.1"
+  }
+}

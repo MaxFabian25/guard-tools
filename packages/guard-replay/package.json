@@ -1,0 +1,47 @@
+{
+  "name": "guard-replay",
+  "version": "0.1.0",
+  "description": "See what a coding-agent guard would have stopped in your past sessions, before you switch it on.",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "hooks",
+    "guardrails",
+    "coding-agents",
+    "security",
+    "testing",
+    "cli",
+    "effect"
+  ],
+  "homepage": "https://github.com/MaxFabian25/guard-tools/tree/main/packages/guard-replay#readme",
+  "bugs": "https://github.com/MaxFabian25/guard-tools/issues",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MaxFabian25/guard-tools.git",
+    "directory": "packages/guard-replay"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "guard-replay": "./dist/guard-replay.js"
+  },
+  "files": [
+    "dist",
+    "THIRD_PARTY_LICENSES.md"
+  ],
+  "scripts": {
+    "build": "bun build src/main.ts --target=node --outfile=dist/guard-replay.js",
+    "prepack": "bun --cwd=../list-bash-commands run build && bun run build"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "4.2.1",
+    "effect": "4.2.1",
+    "list-bash-commands": "workspace:*"
+  }
+}

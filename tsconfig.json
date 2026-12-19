@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/@effect/tsgo/schema.json",
+  "extends": "effect-config/tsconfig/base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    "allowImportingTsExtensions": true,
+    // Repeats the plugin of the base preset, because a list here replaces the
+    // inherited one.
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnostics": false,
+        "includeSuggestionsInTsc": false,
+        "diagnosticSeverity": { "floatingEffect": "error" },
+        "allowedUnstableApis": [
+          "effect/crypto",
+          "effect/FileSystem",
+          "effect/Path",
+          "effect/Stdio",
+          "effect/http",
+          "effect/process",
+          "effect/cli",
+          "@effect/platform-bun",
+          "@effect/platform-node"
+        ]
+      }
+    ]
+  }
+}
