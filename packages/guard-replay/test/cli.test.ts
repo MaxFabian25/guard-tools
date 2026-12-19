@@ -490,7 +490,8 @@ describe("the built tool", () => {
 
   test("judges a guard by calls whose folders are still there", async () => {
     const from = ["--from", "../lacking/many"];
-    const sound = 'cd "$CLAUDE_PROJECT_DIR"';
+    // Without its own exit code, a failed cd gives 1 in some shells and 2 in others, and 2 stops a call.
+    const sound = 'cd "$CLAUDE_PROJECT_DIR" || exit 1';
     const { code, stdout } = await replay("node", sound, ...from);
     expect(code).toBe(0);
     expect(stdout).toContain("  allowed  1\n  failed   5\n");
