@@ -38,6 +38,7 @@
   ],
   "scripts": {
     "build": "effect-tsgo tsc -p tsconfig.build.json",
+    "prepublishOnly": "bun --no-env-file ../../scripts/require-tested.ts --library",
     "prepack": "bun run build"
   },
   "dependencies": {

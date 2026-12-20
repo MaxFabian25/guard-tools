@@ -4,24 +4,38 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.run_attempt == 1 && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}
+
 jobs:
   check:
-    runs-on: ${{ matrix.system }}
-    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         system: [ubuntu-latest, macos-latest]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: "1.4.5"
-      - run: bun install --frozen-lockfile
-      - run: bun run check
+    uses: MaxFabian25/effect-config/.github/workflows/run-tests.yml@a86c2ce24c47933a0338becf07a7312d01d502dc
+    with:
+      runs-on: ${{ matrix.system }}
+      timeout-minutes: 20
+      bun-version: "1.4.5"
+      setup-command: bun install --frozen-lockfile && bun run check:static
+      test-command: bun run test
+      pull-request-test-command: ${{ github.run_attempt == 1 && 'bun --no-env-file scripts/test-changed.ts' || '' }}
+
+  main:
+    needs: check
+    if: always() && github.ref == 'refs/heads/main' && !startsWith(github.event_name, 'pull_request')
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+    uses: MaxFabian25/effect-config/.github/workflows/main-status.yml@a86c2ce24c47933a0338becf07a7312d01d502dc
+    with:
+      runs-on: ubuntu-latest
+      results: ${{ toJSON(needs) }}

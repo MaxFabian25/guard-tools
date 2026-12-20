@@ -32,11 +32,12 @@
     "guard-replay": "./dist/guard-replay.js"
   },
   "files": [
-    "dist",
+    "dist/guard-replay.js",
     "THIRD_PARTY_LICENSES.md"
   ],
   "scripts": {
     "build": "bun build src/main.ts --target=node --outfile=dist/guard-replay.js",
+    "prepublishOnly": "bun --no-env-file ../../scripts/require-tested.ts",
     "prepack": "bun --cwd=../list-bash-commands run build && bun run build"
   },
   "devDependencies": {
