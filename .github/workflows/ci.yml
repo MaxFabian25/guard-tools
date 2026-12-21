@@ -19,11 +19,11 @@ jobs:
       fail-fast: false
       matrix:
         system: [ubuntu-latest, macos-latest]
-    uses: MaxFabian25/effect-config/.github/workflows/run-tests.yml@a86c2ce24c47933a0338becf07a7312d01d502dc
+    uses: MaxFabian25/effect-config/.github/workflows/run-tests.yml@fcf8a9b4adba2245faeed99ae2ca9118aa0236b6
     with:
       runs-on: ${{ matrix.system }}
       timeout-minutes: 20
-      bun-version: "1.4.5"
+      bun-version: "1.5.0"
       setup-command: bun install --frozen-lockfile && bun run check:static
       test-command: bun run test
       pull-request-test-command: ${{ github.run_attempt == 1 && 'bun --no-env-file scripts/test-changed.ts' || '' }}
@@ -35,7 +35,7 @@ jobs:
       actions: read
       contents: write
       issues: write
-    uses: MaxFabian25/effect-config/.github/workflows/main-status.yml@a86c2ce24c47933a0338becf07a7312d01d502dc
+    uses: MaxFabian25/effect-config/.github/workflows/main-status.yml@fcf8a9b4adba2245faeed99ae2ca9118aa0236b6
     with:
       runs-on: ubuntu-latest
       results: ${{ toJSON(needs) }}
