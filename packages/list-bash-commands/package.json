@@ -1,6 +1,6 @@
 {
   "name": "list-bash-commands",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "List every command that Bash could start from a text, without running any of it.",
   "keywords": [
     "bash",

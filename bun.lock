@@ -18,7 +18,7 @@
     },
     "packages/guard-replay": {
       "name": "guard-replay",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "bin": {
         "guard-replay": "./dist/guard-replay.js",
       },
@@ -30,7 +30,7 @@
     },
     "packages/list-bash-commands": {
       "name": "list-bash-commands",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "effect": "4.2.1",
       },

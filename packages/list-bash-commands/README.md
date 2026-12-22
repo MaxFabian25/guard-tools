@@ -59,13 +59,16 @@ The package needs Node.js 22 or later, or Bun, and brings [Effect](https://effec
 - **Some contrived texts are missed in Bash 3.2 only:** a substitution with
   `\$(`, `\$'`, a quote in `"${...}"` or a vertical tab before `#`, next to an
   uneven `case`; `$'\x24(x)'` in a here-document in `$(...)`; and `<<${ n}o x`.
-  After a doubt also `a[1 + 1]=2 x`, `{<&0 x; }`, `{` before a continued line,
-  and a closing line that ends in a backslash.
+  After a doubt also `a[1 + 1]=2 x`, and a closing line that ends in a backslash.
+- **Some are missed in newer versions too,** for example `x` in
+  `>b >c a[1 + 1]=2 x`, in `"${a:-$'$('>&-x)}"`, and in `a=';' b=\rc x` with a real
+  carriage return for `\r`.
 - **Not raised as a doubt:** aliases in POSIX mode,
   `shopt -u interactive_comments`, and NUL characters, which Bash drops when it
   reads a script from standard input.
 - **Stops early, safely:** one doubtful command with about 2,000 `$(...)`, or
-  `$[$'` nested 30 deep.
+  `$[$'` nested 30 deep, or about 1,000 of `{<`
+  in a row after a doubt.
 - **Lists too much:** an unmatched `)` in a commit message in
   `"$(cat <<'EOF' ...)"`, as in `1) ...`, lists its lines as commands, because
   Bash 3.2 ends the substitution there. After a here-document in `$(...)`, Bash

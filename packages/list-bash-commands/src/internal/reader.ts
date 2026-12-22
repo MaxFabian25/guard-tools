@@ -1263,12 +1263,21 @@ function readCaseWord(
   }
 }
 
-/** Whether a command could begin after the separator here, whatever surrounds it. */
-const separatesCommands = (text: string, position: number): boolean => {
+/**
+ * Whether a command could begin after the separator here, whatever surrounds it. Before the doubt, a bracket
+ * that touches a sign does not count: it may stand in the quotes of the command that has to be read again.
+ */
+const separatesCommands = (
+  text: string,
+  position: number,
+  isPastDoubt: boolean,
+): boolean => {
   const character = text.charAt(position);
   if (!separators.includes(character)) return false;
   if (character === "{" || character === "}")
-    return /[\s|]/.test(text[position + 1] ?? "");
+    return isPastDoubt
+      ? /[\s|<>]/.test(text[skipContinuations(text, position + 1)] ?? "")
+      : /[\s|]/.test(text[position + 1] ?? "");
   if (character !== "\n" || !endsInContinuation(text, 0, position)) return true;
   // After a backslash, a line break only ends a comment.
   return text
@@ -1287,20 +1296,24 @@ export function* readAnywhere(
   for (const source of session.sources) {
     let start = 0;
     for (let index = 0; index < source.text.length; index++) {
+      const next = index + 1;
+      const isPastDoubt = originalPosition(source, next) > session.doubtfulFrom;
       if (
-        !separatesCommands(source.text, index) ||
+        !separatesCommands(source.text, index, isPastDoubt) ||
         source.functionEnds.has(index)
       )
         continue;
-      const next = index + 1;
       // The command in which the doubt begins is read again as well.
-      if (originalPosition(source, next) > session.doubtfulFrom)
-        yield* nested(readAnywhereFrom(source, start, found));
+      if (isPastDoubt) yield* nested(readAnywhereFrom(source, start, found));
       start = next;
     }
     yield* nested(readAnywhereFrom(source, start, found));
   }
 }
+
+/** Whether the text here follows the `&` of `>&` or `<&`. After an escaped sign, that `&` ends a command. */
+const followsDuplicate = (text: string, position: number): boolean =>
+  /(?:^|[^\\])[<>]&$/.test(text.slice(Math.max(position - 3, 0), position));
 
 function* readAnywhereFrom(
   source: Source,
@@ -1355,8 +1368,14 @@ function* readAnywhereFrom(
       words.length === 0 &&
       word.value.length <= longestName &&
       /^[^=]*\r/.test(word.value);
+    // The `1` of `>&1 a` is no program, but `a` may be one.
+    const isTarget =
+      wordEnd < 0 &&
+      followsDuplicate(text, from) &&
+      descriptorTarget.test(word.value);
     if (position === wordEnd) words.push((words.pop() ?? "") + word.value);
-    else if (!isRest && !isDescriptorPrefix(word, text)) words.push(word.value);
+    else if (!isRest && !isTarget && !isDescriptorPrefix(word, text))
+      words.push(word.value);
     position = word.end;
     wordEnd = position;
   }

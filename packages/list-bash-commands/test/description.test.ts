@@ -871,6 +871,42 @@ describe("text with two readings lists the commands of both", () => {
     "d",
   ]);
 
+  holdsBoth("an escaped sign before &1", "!(a) ; b '\\>&1'", ["a", "b", "1"]);
+  holdsBoth("&1 without a sign before it", "!(a) ; b 'c &1'", ["a", "b", "1"]);
+  holdsBoth("&1x, which is no descriptor", "!(a) ; b '>&1x'", ["a", "b", "1x"]);
+  holdsBoth(
+    "a redirection after a descriptor",
+    "echo \"${x:-$'$('>&1>f a b)}\"",
+    ["echo", "a"],
+  );
+  holdsBoth(
+    "a descriptor before the program",
+    "echo \"${x:-$'$('2>&1 a b)}\"",
+    ["echo", "a"],
+  );
+  holdsBoth(
+    "a sign that touches a bracket",
+    'set -o posix\necho "${x:-\'}"; {>f a; } # \'}"',
+    ["set", "echo", "a"],
+  );
+  holdsBoth("the same with <", "echo posix '{<f a; }'", ["echo", "a"]);
+  holdsBoth("a bracket before a continued line", "echo posix '{\\\n a; }'", [
+    "echo",
+    "a",
+  ]);
+  test.each([
+    ["echo posix 2>&1 | b", ["echo", "b"]],
+    ["echo posix >&2; b", ["echo", "b"]],
+    ["echo posix >&2 3", ["echo", "3"]],
+    ["echo posix '>& 1 b'", ["echo", "b"]],
+    [">&1 echo posix", ["echo", "echo"]],
+    ["echo posix 3<&0- <&- && b", ["echo", "b"]],
+    ["echo posix 2>&1&b", ["echo", "b"]],
+    ["echo posix; bash -c 'a 2>&1'", ["echo", "bash"]],
+  ])("but no descriptor of a redirection, as in %s", (text, programs) => {
+    expect(programsIn(text)).toEqual(programs);
+  });
+
   test("but nothing more before the place where they part", () => {
     expect(
       programsIn("a 'b; c'; d $(case e in f) g;; esac) h; i 'j; k'").slice(
