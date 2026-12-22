@@ -59,8 +59,9 @@ The package needs Node.js 22 or later, or Bun, and brings [Effect](https://effec
 - **Some contrived texts are missed in Bash 3.2 only:** a substitution with
   `\$(`, `\$'`, a quote in `"${...}"` or a vertical tab before `#`, next to an
   uneven `case`; `$'\x24(x)'` in a here-document in `$(...)`; and `<<${ n}o x`.
-  After a doubt also `a[1 + 1]=2 x`, `{<&0 x; }`, `{` before a continued line,
-  and a closing line that ends in a backslash.
+  After a doubt also `a[1 + 1]=2 x`, and a closing line that ends in a backslash.
+- **Missed in every version:** the program `x` in `>b >c a[1 + 1]=2 x`, where two or
+  more redirections stand before an assignment with a blank in its subscript.
 - **Not raised as a doubt:** aliases in POSIX mode,
   `shopt -u interactive_comments`, and NUL characters, which Bash drops when it
   reads a script from standard input.
