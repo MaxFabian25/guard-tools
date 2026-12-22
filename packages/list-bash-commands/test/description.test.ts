@@ -898,6 +898,8 @@ describe("text with two readings lists the commands of both", () => {
     ["echo posix 2>&1 | b", ["echo", "b"]],
     ["echo posix >&2; b", ["echo", "b"]],
     ["echo posix >&2 3", ["echo", "3"]],
+    ["echo posix '>& 1 b'", ["echo", "b"]],
+    [">&1 echo posix", ["echo", "echo"]],
     ["echo posix 3<&0- <&- && b", ["echo", "b"]],
     ["echo posix 2>&1&b", ["echo", "b"]],
     ["echo posix; bash -c 'a 2>&1'", ["echo", "bash"]],
