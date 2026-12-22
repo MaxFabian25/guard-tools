@@ -165,6 +165,7 @@ export const largeTexts: Readonly<Record<string, string>> = {
   ),
   "one long word": "a".repeat(size),
   "one long quote": `a '${"b ".repeat(size / 2 - 2)}'`,
+  "brackets and signs in an open quote": `: posix '${fill("{<(")}`,
   "a long script": fill(
     'if [ -f "$1" ]; then\n  grep -c \'x y\' "${dir:-$(pwd)}/f" | sort > /tmp/out.$$ # count\nfi\n',
   ),
