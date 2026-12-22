@@ -1,6 +1,6 @@
 {
   "name": "guard-replay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "See what a coding-agent guard would have stopped in your past sessions, before you switch it on.",
   "keywords": [
     "claude-code",
