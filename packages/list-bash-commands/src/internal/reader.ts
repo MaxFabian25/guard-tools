@@ -1263,10 +1263,19 @@ function readCaseWord(
   }
 }
 
+/** The `&` of `2>&1` and `<&-`, where the sign before it is not escaped. */
+const joinsDescriptor = (text: string, position: number): boolean =>
+  /[<>]/.test(text[position - 1] ?? "") &&
+  text[position - 2] !== "\\" &&
+  /^&(?:[0-9]+-?|-)(?:$|[\s;&|()<>'"`])/.test(
+    text.slice(position, position + longestName),
+  );
+
 /** Whether a command could begin after the separator here, whatever surrounds it. */
 const separatesCommands = (text: string, position: number): boolean => {
   const character = text.charAt(position);
   if (!separators.includes(character)) return false;
+  if (character === "&" && joinsDescriptor(text, position)) return false;
   if (character === "{" || character === "}")
     return /[\s|]/.test(text[position + 1] ?? "");
   if (character !== "\n" || !endsInContinuation(text, 0, position)) return true;
