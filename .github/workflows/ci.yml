@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         system: [ubuntu-latest, macos-latest]
-    uses: MaxFabian25/effect-config/.github/workflows/run-tests.yml@fcf8a9b4adba2245faeed99ae2ca9118aa0236b6
+    uses: MaxFabian25/effect-config/.github/workflows/run-tests.yml@780536a40544131dabc8b9bac48bc36f295e71a8
     with:
       runs-on: ${{ matrix.system }}
       timeout-minutes: 20
@@ -35,7 +35,7 @@ jobs:
       actions: read
       contents: write
       issues: write
-    uses: MaxFabian25/effect-config/.github/workflows/main-status.yml@fcf8a9b4adba2245faeed99ae2ca9118aa0236b6
+    uses: MaxFabian25/effect-config/.github/workflows/main-status.yml@780536a40544131dabc8b9bac48bc36f295e71a8
     with:
       runs-on: ubuntu-latest
       results: ${{ toJSON(needs) }}
