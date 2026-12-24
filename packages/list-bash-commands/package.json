@@ -42,9 +42,9 @@
     "prepack": "bun run build"
   },
   "dependencies": {
-    "effect": "4.2.1"
+    "effect": "4.2.2"
   },
   "devDependencies": {
-    "@effect/platform-bun": "4.2.1"
+    "@effect/platform-bun": "4.2.2"
   }
 }

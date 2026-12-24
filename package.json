@@ -17,15 +17,16 @@
     "audit": "bun audit --audit-level=high",
     "test": "bun test",
     "check:static": "bun run build && bun run typecheck && bun run lint && bun run format:check && bun run links && bun run audit",
+    "ratchet": "effect-config ratchet",
     "check": "bun run check:static && bun run test"
   },
   "devDependencies": {
-    "@effect/platform-bun": "4.2.1",
+    "@effect/platform-bun": "4.2.2",
     "@effect/tsgo": "0.79.0",
     "@oxlint/plugins": "1.98.0",
     "@types/bun": "1.5.0",
-    "effect": "4.2.1",
-    "effect-config": "github:MaxFabian25/effect-config#780536a40544131dabc8b9bac48bc36f295e71a8",
+    "effect": "4.2.2",
+    "effect-config": "github:MaxFabian25/effect-config#e0dca31eb44467ae6f8caaaf3961374c6d322614",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
     "typescript": "7.1.2"
