@@ -41,8 +41,8 @@
     "prepack": "bun --cwd=../list-bash-commands run build && bun run build"
   },
   "devDependencies": {
-    "@effect/platform-node": "4.2.1",
-    "effect": "4.2.1",
+    "@effect/platform-node": "4.2.2",
+    "effect": "4.2.2",
     "list-bash-commands": "workspace:*"
   }
 }
