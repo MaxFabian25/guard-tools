@@ -26,7 +26,7 @@
     "@oxlint/plugins": "1.98.0",
     "@types/bun": "1.5.0",
     "effect": "4.2.2",
-    "effect-config": "github:MaxFabian25/effect-config#e79cf6dc29e1ab9210c9fcaf94eef1e3f4294768",
+    "effect-config": "github:MaxFabian25/effect-config#be9d764937ab7d0fcb535b5a0c1bc005a482e8ae",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
     "typescript": "7.1.2"
