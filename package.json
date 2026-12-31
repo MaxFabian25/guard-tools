@@ -15,7 +15,7 @@
     "format:check": "bun fmt --check",
     "links": "effect-doctor docs --strict .",
     "audit": "effect-config audit",
-    "test": "bun test --parallel",
+    "test": "bun test --parallel --shard=${PART:-1/1}",
     "check:static": "bun run build && bun run typecheck && bun run lint && bun run format:check && bun run links && bun run audit",
     "ratchet": "effect-config ratchet",
     "check": "bun run check:static && bun run test"

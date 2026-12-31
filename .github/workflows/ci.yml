@@ -26,8 +26,8 @@ jobs:
       timeout-minutes: 20
       bun-version: "1.5.0"
       setup-command: bun install --frozen-lockfile && ${{ matrix.part == '1/2' && 'bun run check:static' || 'bun run build' }} && ${{ matrix.part == '1/2' && github.event_name == 'pull_request' && 'bun run ratchet' || 'true' }}
-      test-command: bun run test --shard=${{ matrix.part }}
-      pull-request-test-command: ${{ github.run_attempt == 1 && format('bun --no-env-file scripts/test-changed.ts --shard={0}', matrix.part) || '' }}
+      test-command: PART=${{ matrix.part }} bun run test
+      pull-request-test-command: ${{ github.run_attempt == 1 && format('PART={0} bun --no-env-file scripts/test-changed.ts', matrix.part) || '' }}
 
   main:
     needs: check
