@@ -14,6 +14,7 @@ import { homedir } from "node:os";
 import about from "../package.json" with { type: "json" };
 import {
   ask,
+  fileMissing,
   filesInProject,
   fromFolder,
   isFolder,
@@ -376,7 +377,7 @@ const command = Command.make(
             [failures[0]?.problem, ...(show ? [failures[0]?.reason] : [])]
               .filter((part) => part !== undefined && part !== "")
               .join(": "),
-            ...(failures.every((answer) => answer?.verdict === "stopped")
+            ...(failures.every((answer) => answer?.problem === fileMissing)
               ? [strayStop(agent)]
               : []),
             ...hint,

@@ -1,6 +1,6 @@
 /** Turns the answers into the figures and the text that the tool prints. */
 import type { Answer, Verdict } from "./Guard.ts";
-import { programsIn, verdicts } from "./Guard.ts";
+import { fileMissing, outputOpen, programsIn, verdicts } from "./Guard.ts";
 import type { Agent, ToolCall } from "./ToolCall.ts";
 
 export interface Row {
@@ -212,14 +212,19 @@ export const report = (
         "",
         `${guards.length === 1 ? "The guard" : `Guard ${at + 1}`} held back every call.${canShow ? " Add --show to see what it says about them." : ""}`,
       );
-    const lost = rows.filter(({ answers }) => {
-      const given = answers[at];
-      return given?.verdict === "stopped" && given.problem !== "";
-    }).length;
+    const countWith = (problem: string) =>
+      rows.filter(({ answers }) => answers[at]?.problem === problem).length;
+    const lost = countWith(fileMissing);
     if (lost > 0)
       lines.push(
         "",
         `${guards.length === 1 ? "The guard" : `Guard ${at + 1}`} stopped ${plural(lost, "call")} with an error about a missing file, so it may not have looked at ${lost === 1 ? "it" : "them"}. ${strayStop(agent)}`,
+      );
+    const refused = countWith(outputOpen);
+    if (refused > 0)
+      lines.push(
+        "",
+        `Claude Code stops ${plural(refused, "call")} that ${guards.length === 1 ? "the guard" : `guard ${at + 1}`} meant to let through, because the guard left a program running that holds its output open. Send that program's output to /dev/null.`,
       );
     const programs = standOut(rows, isPicked, isInstalled);
     if (programs.length > 0)

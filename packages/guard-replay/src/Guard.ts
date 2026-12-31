@@ -71,7 +71,13 @@ export interface Finished {
   readonly code: number;
   readonly stdout: string;
   readonly stderr: string;
+  /** Whether a program that the guard left running still held its output open. */
+  readonly isOpen: boolean;
 }
+
+export const fileMissing = "a file seems to be missing";
+export const outputOpen =
+  "it left a program running that holds its output open, so Claude Code refuses the answer";
 
 const readOutput = decode(Schema.fromJsonString(Output));
 const isJson = (text: string) =>
@@ -101,9 +107,12 @@ const NO_SCRIPT = /no such file.*$/i;
 /**
  * Follows https://code.claude.com/docs/en/hooks#exit-code-output. Exit code 2 stops the call. Otherwise valid JSON
  * decides, whatever the exit code. Plain text means nothing with exit code 0, and an error with any other.
+ *
+ * While the output is still open, Claude Code stops a call whose answer would allow it, put it off, change it or add
+ * context. It lets every other answer count.
  */
 export const readAnswer = (
-  { code, stdout, stderr }: Finished,
+  { code, stdout, stderr, isOpen }: Finished,
   canLoosen: boolean,
 ): Answer => {
   const text = stdout.trim();
@@ -122,9 +131,7 @@ export const readAnswer = (
     return answer(
       "stopped",
       (isStopped ? why : undefined) ?? stderr.trim(),
-      text === "" && NO_SCRIPT.test(stderr.trim())
-        ? "a file seems to be missing"
-        : "",
+      text === "" && NO_SCRIPT.test(stderr.trim()) ? fileMissing : "",
     );
   if (said === undefined) {
     if (looksLikeJson)
@@ -138,6 +145,15 @@ export const readAnswer = (
       : answer("failed", stderr.trim(), `exit code ${code}`);
   }
   if (isStopped) return answer("stopped", why);
+  if (
+    isOpen &&
+    (decision === "allow" ||
+      decision === "defer" ||
+      said.decision === "approve" ||
+      nested?.updatedInput !== undefined ||
+      nested?.additionalContext !== undefined)
+  )
+    return answer("stopped", why, outputOpen);
   if (said.continue === false) return answer("ended", said.stopReason);
   if (decision === "ask") return answer("asked", why);
   // Only a session without a terminal can put a call off. Any other goes on as if the guard had said nothing.
@@ -304,12 +320,18 @@ export const ask = Effect.fn("ask")(function* (
     const stdout = yield* collect(handle.stdout);
     const stderr = yield* collect(handle.stderr);
     const code = yield* handle.exitCode;
-    // A program that the guard left running can keep the output open, so the wait for the rest of it is short.
-    yield* Fiber.joinAll([stdout.reading, stderr.reading]).pipe(
+    // A program that the guard left running can keep the output open. Claude Code then waits for about half a second.
+    // This wait is longer, because a busy machine may need more time for the rest of a long answer.
+    const rest = yield* Fiber.joinAll([stdout.reading, stderr.reading]).pipe(
       Effect.timeoutOption("1 second"),
     );
     return readAnswer(
-      { code, stdout: stdout.text(), stderr: stderr.text() },
+      {
+        code,
+        stdout: stdout.text(),
+        stderr: stderr.text(),
+        isOpen: Option.isNone(rest),
+      },
       call.canLoosen,
     );
   });

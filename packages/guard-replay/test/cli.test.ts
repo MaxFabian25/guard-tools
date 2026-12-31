@@ -393,6 +393,15 @@ describe("the built tool", () => {
     expect(mixed.stderr).not.toContain("belongs to one project");
   });
 
+  test("stops early when a program that the guard leaves running spoils each answer", async () => {
+    const guard = `echo '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}'; sleep 15 & exit 0`;
+    const { code, stderr } = await replay("node", guard, "--limit", "1");
+    expect([code, stderr]).toEqual([
+      2,
+      `This guard failed on the first call, so the replay stopped: ${guard}\nit left a program running that holds its output open, so Claude Code refuses the answer\nAdd --show to see what it wrote, which can hold parts of your commands.\n`,
+    ]);
+  });
+
   test("says that it is at work when a guard is slow", async () => {
     const { code, wasLong } = await replay(
       "node",
