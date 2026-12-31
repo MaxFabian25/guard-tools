@@ -232,7 +232,7 @@ const replayWith = (
     };
   }).pipe(Effect.scoped, Effect.provide(BunServices.layer), Effect.runPromise);
 
-describe("the built tool", () => {
+describe.concurrent("the built tool", () => {
   for (const runtime of ["node", "bun"] as const) {
     test(`compares two guards under ${runtime}, as the README shows`, async () => {
       const { code, stdout, stderr } = await replay(
@@ -406,7 +406,8 @@ describe("the built tool", () => {
   test("says that it is at work when a guard is slow", async () => {
     const { code, wasLong } = await replay(
       "node",
-      'grep -q \'"command":"true\' && sleep 11; exit 0',
+      // Slow for only one of the three invented commands.
+      'grep -q \'"command":"true;\' && sleep 11; exit 0',
       "--from",
       "../other/claude/projects",
     );

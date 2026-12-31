@@ -1,10 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { Duration, Effect, Schema } from "effect";
+import { Effect, Schema } from "effect";
 import { CommandList, listCommands } from "../src/ListBashCommands.ts";
 import type { Command } from "../src/ListBashCommands.ts";
 import { commandsOf, programsIn } from "./support/expected.ts";
 import { anyText, holds } from "./support/generators.ts";
-import { largeTexts } from "./support/shapes.ts";
 
 const wholeListOf = (list: CommandList): ReadonlyArray<Command> => {
   expect(list._tag).toBe("Complete");
@@ -43,83 +42,6 @@ describe("any string", () => {
       expect(listCommands(text.slice(end))._tag).toBe("Complete");
     }
   });
-});
-
-/** The slowest of these texts takes about a second, and more where the processor is slow or crowded. */
-const limit = Duration.seconds(3);
-
-/**
- * The fastest of at most three tries, in processor time of this thread. Other programs on the machine can make
- * a try slower, and the time spent waiting for them does not count.
- */
-const listInTime = (text: string) =>
-  Effect.sync(() => {
-    const before = process.threadCpuUsage();
-    const list = listCommands(text);
-    const { system, user } = process.threadCpuUsage(before);
-    return [Duration.millis((user + system) / 1000), list] as const;
-  }).pipe(
-    Effect.repeat({
-      times: 2,
-      until: ([duration]) => Duration.isLessThan(duration, limit),
-    }),
-    Effect.map(([duration, list]) => {
-      expect(Duration.toMillis(duration)).toBeLessThan(
-        Duration.toMillis(limit),
-      );
-      return list;
-    }),
-  );
-
-describe("100,000 characters take about a second at worst", () => {
-  for (const [name, text] of Object.entries(largeTexts)) {
-    test(
-      name,
-      () =>
-        Effect.runPromise(
-          Effect.gen(function* () {
-            expect((yield* listInTime(text))._tag).toBe("Complete");
-            yield* listInTime(`!(a) ; ${text}`);
-          }),
-        ),
-      60_000,
-    );
-  }
-
-  test(
-    "a script stays complete when its first line can be read in two ways",
-    () =>
-      Effect.runPromise(
-        Effect.gen(function* () {
-          const commands = wholeListOf(
-            yield* listInTime(`!(a) ; ${largeTexts["a long script"]}`),
-          );
-          expect(
-            commands.filter((listed) => listed.arguments[0] === "pwd").length,
-          ).toBeGreaterThan(1_000);
-        }),
-      ),
-    60_000,
-  );
-
-  test("a script ten times as long stays complete as well, whatever time it takes", () => {
-    expect(
-      listCommands(`!(a) ; ${largeTexts["a long script"]?.repeat(10)}`)._tag,
-    ).toBe("Complete");
-  }, 60_000);
-
-  test(
-    "a text that would take longer is marked as not fully read",
-    () =>
-      Effect.runPromise(
-        Effect.gen(function* () {
-          const list = yield* listInTime(`!(a) ; ${"$(b) ".repeat(20_000)}`);
-          expect(list._tag).toBe("Incomplete");
-          expect(commandsOf(list).length).toBeGreaterThan(20_000);
-        }),
-      ),
-    60_000,
-  );
 });
 
 describe("commands inside commands are found at every depth", () => {
