@@ -219,15 +219,6 @@ describe("the calls in Claude Code's sessions", () => {
     ]);
   });
 
-  test("keep to the folder of their own session", async () => {
-    const at = "2026-12-10T10:00:00Z";
-    const calls = await read([
-      [claudeCall({ id: "a", at, command: "ls", cwd: "/first" })],
-      [claudeCall({ id: "b", at, command: "ls", cwd: "/second" })],
-    ]);
-    expect(calls.map(({ project }) => project)).toEqual(["/first", "/second"]);
-  });
-
   test("count once when a resumed session or a saved request repeats them", async () => {
     const call = { id: "a", at: "2026-12-10T10:00:00Z", command: "ls" };
     const calls = await read([

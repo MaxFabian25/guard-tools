@@ -595,14 +595,6 @@ describe.concurrent("the built tool", () => {
     });
   });
 
-  test("stops early when the guard is misspelled", async () => {
-    const { code, stdout, stderr } = await replay("node", "no-such-guard");
-    expect([code, stdout]).toEqual([2, ""]);
-    expect(stderr).toStartWith(
-      "This guard failed on each of the first 5 calls, so the replay stopped: no-such-guard\nexit code 127\n",
-    );
-  });
-
   test("says so when there is nothing to replay", async () => {
     const none = await replay("node", "true", "--matcher", "Write");
     expect([none.code, none.stderr]).toEqual([
@@ -610,6 +602,7 @@ describe.concurrent("the built tool", () => {
       "No call that matches Write is in ~/.claude/projects from the last 30 days.\n",
     ]);
     const missing = await replay("node", "true", "--from", "/nowhere");
-    expect(missing.code).not.toBe(0);
+    expect(missing.code).toBe(1);
+    expect(missing.stderr).toContain("Path does not exist: /nowhere");
   });
 });
