@@ -3,7 +3,6 @@ import {
   Array as Arr,
   Effect,
   FileSystem,
-  HashSet,
   Option,
   Order,
   Schema,
@@ -203,7 +202,7 @@ export const readCalls = Effect.fn("readCalls")(function* (options: {
 }) {
   const fs = yield* FileSystem.FileSystem;
   const read = readers[options.agent];
-  let seen = HashSet.empty<string>();
+  const seen = new Set<string>();
   const calls = new Map<string, ToolCall>();
   let unread = 0;
   for (const file of options.files) {
@@ -219,8 +218,8 @@ export const readCalls = Effect.fn("readCalls")(function* (options: {
             const wanted = asSeen(found, options.isWanted);
             if (wanted === undefined || wanted.at < options.since) continue;
             const { id, ...rest } = wanted;
-            if (HashSet.has(seen, id)) continue;
-            seen = HashSet.add(seen, id);
+            if (seen.has(id)) continue;
+            seen.add(id);
             const call = { ...rest, project: project ?? rest.cwd, file };
             const key = JSON.stringify([
               call.tool,

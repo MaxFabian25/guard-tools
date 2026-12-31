@@ -32,22 +32,11 @@ import {
 import { agents, matches, readCalls } from "./ToolCall.ts";
 import type { ToolCall } from "./ToolCall.ts";
 
-class NothingToReplay extends Schema.TaggedError<
-  NothingToReplay,
+/** Why there is no report, in words for the user. */
+class ReplayStopped extends Schema.TaggedError<
+  ReplayStopped,
   { readonly brand: unique symbol }
->()("NothingToReplay", {
-  message: Schema.String,
-}) {}
-class GuardUnsafe extends Schema.TaggedError<
-  GuardUnsafe,
-  { readonly brand: unique symbol }
->()("GuardUnsafe", {
-  message: Schema.String,
-}) {}
-class GuardBroken extends Schema.TaggedError<
-  GuardBroken,
-  { readonly brand: unique symbol }
->()("GuardBroken", {
+>()("ReplayStopped", {
   message: Schema.String,
 }) {}
 
@@ -266,7 +255,7 @@ const command = Command.make(
           Effect.catchTag(
             "PathUnclear",
             ({ word, file }) =>
-              new GuardUnsafe({
+              new ReplayStopped({
                 message: `${word} is in the folder you're in, but a guard starts in the folder of each call.\nIf the guard means this file, write it in full: ${/[^\w./-]/.test(file) ? `"${file}"` : file}\nIf it means something else, start guard-replay in another folder.`,
               }),
           ),
@@ -278,7 +267,7 @@ const command = Command.make(
       Option.isNone(plugin) &&
       guards.some((guard) => guard.includes("CLAUDE_PLUGIN_ROOT"))
     )
-      return yield* new GuardUnsafe({
+      return yield* new ReplayStopped({
         message:
           "This guard is part of a plugin, and Claude Code tells it where that is. Set CLAUDE_PLUGIN_ROOT to the plugin's own folder and try again. Claude Code keeps most plugins in ~/.claude/plugins/cache/<marketplace>/<plugin>/<version>.",
       });
@@ -293,7 +282,7 @@ const command = Command.make(
       Effect.catchTag(
         "PlatformError",
         () =>
-          new NothingToReplay({
+          new ReplayStopped({
             message: `There are no sessions in ${start}.`,
           }),
       ),
@@ -308,7 +297,7 @@ const command = Command.make(
     const calls = yield* fromProjectsWith(projectFiles, recorded);
     const [newest] = calls;
     if (newest === undefined)
-      return yield* new NothingToReplay({
+      return yield* new ReplayStopped({
         message:
           recorded.length > 0
             ? `None of the recorded calls comes from a project that holds ${projectFiles.map((name) => name.slice(1)).join(" and ")}.`
@@ -347,7 +336,7 @@ const command = Command.make(
     );
     for (const [at, guard] of commands.entries())
       if (yield* runsCalls(guard, like, options))
-        return yield* new GuardUnsafe({
+        return yield* new ReplayStopped({
           message: [
             `This guard runs the commands that it reads, so the replay stopped before your recorded calls: ${guards[at]}`,
             ...hint,
@@ -377,7 +366,7 @@ const command = Command.make(
             answer.problem !== outputOpen,
         );
       if (first.length > 0 && failures.length === first.length)
-        return yield* new GuardBroken({
+        return yield* new ReplayStopped({
           message: [
             `This guard failed on ${first.length === 1 ? "the first call" : `each of the first ${first.length} calls`}, so the replay stopped: ${guard}`,
             [failures[0]?.problem, ...(show ? [failures[0]?.reason] : [])]
@@ -448,27 +437,12 @@ const command = Command.make(
 );
 
 export const program = Command.run(command, { version: about.version }).pipe(
-  Effect.catchTags({
-    NothingToReplay: ({ message }) =>
-      Effect.andThen(
-        Console.error(message),
-        Effect.sync(() => {
-          process.exitCode = 2;
-        }),
-      ),
-    GuardUnsafe: ({ message }) =>
-      Effect.andThen(
-        Console.error(message),
-        Effect.sync(() => {
-          process.exitCode = 2;
-        }),
-      ),
-    GuardBroken: ({ message }) =>
-      Effect.andThen(
-        Console.error(message),
-        Effect.sync(() => {
-          process.exitCode = 2;
-        }),
-      ),
-  }),
+  Effect.catchTag("ReplayStopped", ({ message }) =>
+    Effect.andThen(
+      Console.error(message),
+      Effect.sync(() => {
+        process.exitCode = 2;
+      }),
+    ),
+  ),
 );

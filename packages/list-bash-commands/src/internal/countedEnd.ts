@@ -43,7 +43,7 @@ export const countedEnd = (
       quotes += isInQuotes ? -1 : 1;
       position += 1;
     } else if (character === "`") {
-      position = skipBackquotes(text, position + 1);
+      position = skipPast(text, position + 1, "`");
     } else if (
       character === "(" &&
       (!isInQuotes || text[position - 1] === "$")
@@ -119,7 +119,7 @@ export const plainEnd = (
     } else if (knows === "Quotes" && character === "'") {
       position = skipSingleQuotes(text, position + 1);
     } else if (knows === "Quotes" && character === '"') {
-      position = skipDoubleQuotes(text, position + 1);
+      position = skipPast(text, position + 1, '"');
     } else {
       position += knows === "Quotes" && character === "\\" ? 2 : 1;
     }
@@ -129,9 +129,10 @@ export const plainEnd = (
   return Option.none();
 };
 
-const skipDoubleQuotes = (text: string, from: number): number => {
+/** The position after the next such character that isn't escaped. */
+const skipPast = (text: string, from: number, close: '"' | "`"): number => {
   let position = from;
-  while (position < text.length && text[position] !== '"')
+  while (position < text.length && text[position] !== close)
     position += text[position] === "\\" ? 2 : 1;
   return position + 1;
 };
@@ -139,11 +140,4 @@ const skipDoubleQuotes = (text: string, from: number): number => {
 const skipSingleQuotes = (text: string, from: number): number => {
   const close = text.indexOf("'", from);
   return close === -1 ? text.length : close + 1;
-};
-
-const skipBackquotes = (text: string, from: number): number => {
-  let position = from;
-  while (position < text.length && text[position] !== "`")
-    position += text[position] === "\\" ? 2 : 1;
-  return position + 1;
 };
