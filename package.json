@@ -14,7 +14,7 @@
     "format": "bun fmt",
     "format:check": "bun fmt --check",
     "links": "effect-doctor docs --strict .",
-    "audit": "bun audit --audit-level=high",
+    "audit": "effect-config audit",
     "test": "bun test",
     "check:static": "bun run build && bun run typecheck && bun run lint && bun run format:check && bun run links && bun run audit",
     "ratchet": "effect-config ratchet",
