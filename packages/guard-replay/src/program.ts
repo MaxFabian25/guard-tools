@@ -14,10 +14,10 @@ import { homedir } from "node:os";
 import about from "../package.json" with { type: "json" };
 import {
   ask,
-  fileMissing,
   filesInProject,
   fromFolder,
   isFolder,
+  outputOpen,
   runsCalls,
 } from "./Guard.ts";
 import type { Row } from "./Report.ts";
@@ -369,7 +369,13 @@ const command = Command.make(
     for (const [at, guard] of guards.entries()) {
       const failures = first
         .map(({ answers }) => answers[at])
-        .filter((answer) => answer !== undefined && answer.problem !== "");
+        .filter(
+          (answer) =>
+            answer !== undefined &&
+            answer.problem !== "" &&
+            // Such a guard has read the call and answered, so the report can say what it does.
+            answer.problem !== outputOpen,
+        );
       if (first.length > 0 && failures.length === first.length)
         return yield* new GuardBroken({
           message: [
@@ -377,7 +383,7 @@ const command = Command.make(
             [failures[0]?.problem, ...(show ? [failures[0]?.reason] : [])]
               .filter((part) => part !== undefined && part !== "")
               .join(": "),
-            ...(failures.every((answer) => answer?.problem === fileMissing)
+            ...(failures.every((answer) => answer?.verdict === "stopped")
               ? [strayStop(agent)]
               : []),
             ...hint,

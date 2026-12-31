@@ -109,7 +109,7 @@ const NO_SCRIPT = /no such file.*$/i;
  * decides, whatever the exit code. Plain text means nothing with exit code 0, and an error with any other.
  *
  * While the output is still open, Claude Code stops a call whose answer would allow it, put it off, change it or add
- * context. It lets every other answer count.
+ * context. It also stops one whose answer starts like JSON and can't be read. Other answers count as usual.
  */
 export const readAnswer = (
   { code, stdout, stderr, isOpen }: Finished,
@@ -134,6 +134,8 @@ export const readAnswer = (
       text === "" && NO_SCRIPT.test(stderr.trim()) ? fileMissing : "",
     );
   if (said === undefined) {
+    if (isOpen && text.startsWith("{"))
+      return answer("stopped", stderr.trim(), outputOpen);
     if (looksLikeJson)
       return answer(
         "failed",

@@ -240,7 +240,7 @@ test("the report says which calls a guard loses by a program that it leaves runn
   const rows = [refused, row("rm a", "stopped"), row("pwd", "allowed")];
   const told = report(["guard.sh"], rows, settings);
   expect(told).toContain(
-    "Claude Code stops 1 call that the guard meant to let through, because the guard left a program running that holds its output open. Send that program's output to /dev/null.",
+    "Claude Code stops 1 call because the guard left a program running that holds its output open. Send that program's output to /dev/null.",
   );
   expect(told.join("\n")).not.toContain("missing file");
 });

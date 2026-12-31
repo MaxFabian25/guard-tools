@@ -224,7 +224,7 @@ export const report = (
     if (refused > 0)
       lines.push(
         "",
-        `Claude Code stops ${plural(refused, "call")} that ${guards.length === 1 ? "the guard" : `guard ${at + 1}`} meant to let through, because the guard left a program running that holds its output open. Send that program's output to /dev/null.`,
+        `Claude Code stops ${plural(refused, "call")} because ${guards.length === 1 ? "the guard" : `guard ${at + 1}`} left a program running that holds its output open. Send that program's output to /dev/null.`,
       );
     const programs = standOut(rows, isPicked, isInstalled);
     if (programs.length > 0)

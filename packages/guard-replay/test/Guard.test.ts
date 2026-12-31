@@ -230,6 +230,10 @@ test("Claude Code refuses some answers while the guard's output is still open", 
     [decides({ permissionDecision: "ask" }), 0, "asked", ""],
     [JSON.stringify({ systemMessage: "hm" }), 0, "warned", ""],
     [JSON.stringify({ continue: true }), 0, "allowed", ""],
+    ['{"level":', 0, "stopped", outputOpen],
+    ["{]}", 1, "stopped", outputOpen],
+    ['{"level":"info"}\n{"level":"warn"}', 0, "stopped", outputOpen],
+    ["text", 1, "failed", "exit code 1"],
     ["", 0, "allowed", ""],
   ] as const) {
     const answer = readAnswer({ code, stdout, stderr: "", isOpen: true }, true);
