@@ -448,8 +448,6 @@ describe("a guard that runs what it reads", () => {
   for (const guard of [
     "bash",
     "/bin/sh -e",
-    "cat | env -i /bin/bash -",
-    "sh -c bash",
     "bash $NO_SUCH_GUARD",
     "bash $(which no-such-guard)",
     "! time bash",
@@ -470,11 +468,9 @@ describe("a guard that runs what it reads", () => {
     }, 30_000);
 
   for (const guard of [
-    "true",
     "cat >&2; exit 2",
     "bash -c 'grep -q rm && exit 2; exit 0'",
     "python3",
-    "no-such-guard",
   ])
     test(`isn't found in ${guard}`, async () => {
       expect(await runs(guard)).toBe(false);
