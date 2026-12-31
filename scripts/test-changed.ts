@@ -46,7 +46,7 @@ const selected =
   paths.length > 0
     ? suites.find(({ matches }) => paths.every((path) => matches.test(path)))
     : undefined;
-const args = selected ? [selected.path] : [];
+const args = [...process.argv.slice(2), ...(selected ? [selected.path] : [])];
 Effect.runSync(Console.log("Running tests:", selected?.path ?? "all"));
 process.exitCode =
   spawnSync("bun", ["run", "test", ...args], {

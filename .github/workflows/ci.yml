@@ -19,14 +19,15 @@ jobs:
       fail-fast: false
       matrix:
         system: [ubuntu-latest, macos-latest]
+        part: [1/2, 2/2]
     uses: MaxFabian25/effect-config/.github/workflows/run-tests.yml@10f0e19178e5e2aae4ee67873bdd11fb0eda2620
     with:
       runs-on: ${{ matrix.system }}
       timeout-minutes: 20
       bun-version: "1.5.0"
-      setup-command: bun install --frozen-lockfile && bun run check:static && ${{ github.event_name == 'pull_request' && 'bun run ratchet' || 'true' }}
-      test-command: bun run test
-      pull-request-test-command: ${{ github.run_attempt == 1 && 'bun --no-env-file scripts/test-changed.ts' || '' }}
+      setup-command: bun install --frozen-lockfile && ${{ matrix.part == '1/2' && 'bun run check:static' || 'bun run build' }} && ${{ matrix.part == '1/2' && github.event_name == 'pull_request' && 'bun run ratchet' || 'true' }}
+      test-command: bun run test --shard=${{ matrix.part }}
+      pull-request-test-command: ${{ github.run_attempt == 1 && format('bun --no-env-file scripts/test-changed.ts --shard={0}', matrix.part) || '' }}
 
   main:
     needs: check
