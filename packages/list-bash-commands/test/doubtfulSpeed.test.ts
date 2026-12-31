@@ -2,17 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { Effect } from "effect";
 import { listCommands } from "../src/ListBashCommands.ts";
 import { commandsOf } from "./support/expected.ts";
+import { inDoubt, testInDoubt } from "./support/inDoubt.ts";
 import { listInTime } from "./support/listInTime.ts";
 import { largeTexts } from "./support/shapes.ts";
 
-/** Has a pattern or a group in front, so that the whole text is read a second time. */
-const inDoubt = (text: string) => `!(a) ; ${text}`;
+testInDoubt(0);
 
-describe("100,000 characters in doubt take about a second at worst", () => {
-  for (const [name, text] of Object.entries(largeTexts)) {
-    test(name, () => Effect.runPromise(listInTime(inDoubt(text))), 60_000);
-  }
-
+describe("a long text in doubt", () => {
   test(
     "a script stays complete when its first line can be read in two ways",
     () =>
