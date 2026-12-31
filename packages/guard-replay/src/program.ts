@@ -17,6 +17,7 @@ import {
   filesInProject,
   fromFolder,
   isFolder,
+  outputOpen,
   runsCalls,
 } from "./Guard.ts";
 import type { Row } from "./Report.ts";
@@ -368,7 +369,13 @@ const command = Command.make(
     for (const [at, guard] of guards.entries()) {
       const failures = first
         .map(({ answers }) => answers[at])
-        .filter((answer) => answer !== undefined && answer.problem !== "");
+        .filter(
+          (answer) =>
+            answer !== undefined &&
+            answer.problem !== "" &&
+            // Such a guard has read the call and answered, so the report can say what it does.
+            answer.problem !== outputOpen,
+        );
       if (first.length > 0 && failures.length === first.length)
         return yield* new GuardBroken({
           message: [

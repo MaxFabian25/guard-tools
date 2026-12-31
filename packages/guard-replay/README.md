@@ -90,6 +90,8 @@ The report holds counts and the names of programs installed on your machine or, 
 
 The first three count as held back. The same command through the same tool from the same folder in the same project is one call, however often it was sent.
 
+A guard can leave a program running that still holds its output open. Claude Code then doesn't run a call that the guard approved, changed, put off or gave context for, nor one whose answer is broken JSON. `guard-replay` counts such a call as `stopped`. Send the program's output to `/dev/null` to avoid this.
+
 A program stands out when it is in at least twice as large a share of the calls held back as of all calls. When more than half of all calls were held back, it stands out when every call with it was. When all of them were, no program stands out.
 
 ## Limits

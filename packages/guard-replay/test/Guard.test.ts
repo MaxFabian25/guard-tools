@@ -7,6 +7,7 @@ import {
   ask,
   filesInProject,
   fromFolder,
+  outputOpen,
   readAnswer,
   runsCalls,
 } from "../src/Guard.ts";
@@ -187,7 +188,10 @@ describe("an answer means what Claude Code makes of it", () => {
   for (const [name, code, stdout, verdict, reason, problem = ""] of answers)
     test(name, () =>
       expect(
-        readAnswer({ code, stdout, stderr: "said on stderr\n" }, true),
+        readAnswer(
+          { code, stdout, stderr: "said on stderr\n", isOpen: false },
+          true,
+        ),
       ).toEqual({ verdict, reason, problem }),
     );
 });
@@ -203,8 +207,42 @@ test("an answer can't loosen a Monitor command that a matcher for Bash caught", 
   ] as const)
     expect([
       stdout,
-      readAnswer({ code: 0, stdout, stderr: "" }, false).verdict,
+      readAnswer({ code: 0, stdout, stderr: "", isOpen: false }, false).verdict,
     ]).toEqual([stdout, verdict]);
+});
+
+test("Claude Code refuses some answers while the guard's output is still open", () => {
+  // Each verdict is what Claude Code 2.1.358 did with this answer while a `sleep` held the output open.
+  for (const [stdout, code, verdict, problem] of [
+    [allow, 0, "stopped", outputOpen],
+    [allow, 1, "stopped", outputOpen],
+    [JSON.stringify({ decision: "approve" }), 0, "stopped", outputOpen],
+    [decides({ permissionDecision: "defer" }), 0, "stopped", outputOpen],
+    [decides({ updatedInput: { command: "ls" } }), 0, "stopped", outputOpen],
+    [decides({ additionalContext: "hm" }), 0, "stopped", outputOpen],
+    [
+      decides({ permissionDecision: "ask", additionalContext: "hm" }),
+      0,
+      "stopped",
+      outputOpen,
+    ],
+    [decides({ permissionDecision: "deny" }), 0, "stopped", ""],
+    [decides({ permissionDecision: "ask" }), 0, "asked", ""],
+    [JSON.stringify({ systemMessage: "hm" }), 0, "warned", ""],
+    [JSON.stringify({ continue: true }), 0, "allowed", ""],
+    ['{"level":', 0, "stopped", outputOpen],
+    ["{]}", 1, "stopped", outputOpen],
+    ['{"level":"info"}\n{"level":"warn"}', 0, "stopped", outputOpen],
+    ["text", 1, "failed", "exit code 1"],
+    ["", 0, "allowed", ""],
+  ] as const) {
+    const answer = readAnswer({ code, stdout, stderr: "", isOpen: true }, true);
+    expect([stdout, answer.verdict, answer.problem]).toEqual([
+      stdout,
+      verdict,
+      problem,
+    ]);
+  }
 });
 
 /** Asks a guard about a command that would leave a file behind if anything ran it. */
@@ -306,6 +344,15 @@ describe("a guard", () => {
     expect(answer).toEqual({ verdict: "stopped", reason: "no", problem: "" });
     const quiet = await inFolder("sleep 15 & exit 0");
     expect(quiet.answer.verdict).toBe("allowed");
+    const open = await inFolder(`echo '${allow}'; sleep 15 & exit 0`);
+    expect([open.answer.verdict, open.answer.problem]).toEqual([
+      "stopped",
+      outputOpen,
+    ]);
+    const sent = await inFolder(
+      `echo '${allow}'; sleep 15 >/dev/null 2>&1 & exit 0`,
+    );
+    expect(sent.answer.verdict).toBe("approved");
     expect(performance.now() - began).toBeLessThan(12_000);
   }, 40_000);
 

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { outputOpen } from "../src/Guard.ts";
 import type { Verdict } from "../src/Guard.ts";
 import type { Row } from "../src/Report.ts";
 import { details, programsOf, report, standOut } from "../src/Report.ts";
@@ -229,6 +230,19 @@ test("the report says which calls a guard may never have looked at", () => {
   expect(about("codex")).toEqual([
     "Guard 2 stopped 2 calls with an error about a missing file, so it may not have looked at them. Where this hook is switched on, Claude Code would stop such a call too.",
   ]);
+});
+
+test("the report says which calls a guard loses by a program that it leaves running", () => {
+  const refused = {
+    ...row("ls", "stopped"),
+    answers: [{ verdict: "stopped", reason: "", problem: outputOpen }],
+  } as const;
+  const rows = [refused, row("rm a", "stopped"), row("pwd", "allowed")];
+  const told = report(["guard.sh"], rows, settings);
+  expect(told).toContain(
+    "Claude Code stops 1 call because the guard left a program running that holds its output open. Send that program's output to /dev/null.",
+  );
+  expect(told.join("\n")).not.toContain("missing file");
 });
 
 test("the report says how many calls lack a folder that is gone", () => {

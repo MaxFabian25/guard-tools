@@ -393,6 +393,16 @@ describe("the built tool", () => {
     expect(mixed.stderr).not.toContain("belongs to one project");
   });
 
+  test("reports on a guard whose every answer is spoiled by a program that it leaves running", async () => {
+    const allow = `echo '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}'; sleep 15 & exit 0`;
+    const { code, stdout } = await replay("node", allow, "true", "--jobs", "8");
+    expect(code).toBe(0);
+    expect(stdout).toContain("\n  stopped        6        0\n");
+    expect(stdout).toContain(
+      "\nClaude Code stops 6 calls because guard 1 left a program running that holds its output open. Send that program's output to /dev/null.\n",
+    );
+  });
+
   test("says that it is at work when a guard is slow", async () => {
     const { code, wasLong } = await replay(
       "node",
