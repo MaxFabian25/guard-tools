@@ -101,6 +101,7 @@ A program stands out when it is in at least twice as large a share of the calls 
 - **Time:** Claude Code waits 600 seconds for a guard unless your settings say otherwise. `guard-replay` waits 60 unless you give `--timeout`.
 - **What the guard is told:** the permission mode is always `default`. Some fields are missing, such as `prompt_id`, `effort`, `model` and those about subagents.
 - **Kept sessions only:** Claude Code deletes sessions after 30 days unless you change [`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#cleanupperioddays).
+- **Programs that a guard leaves running:** when the guard ends with an exit code other than 0 or 2, `guard-replay` ends those programs too. So it doesn't notice that they held the output open.
 - **Command hooks only.** `if`, `args` and `onFailure` from your settings aren't applied.
 - **Codex:** only its shell commands are read, and the guard gets them in Claude Code's form. Archived and compressed sessions are left out, and so are old ones that don't list their commands as items.
 - **Sent isn't done:** the sessions also hold commands that you or another guard refused.
