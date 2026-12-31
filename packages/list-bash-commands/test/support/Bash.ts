@@ -18,6 +18,9 @@ export interface Output {
 /** Seconds of processor time, and processes of this user, after which Bash stops by itself. */
 const limits = "ulimit -t 5 -u 1500\n";
 
+/** A locale with UTF-8 that each system always has. Without one, Bash leaves `$'\u00e9'` as it is. */
+const locale = process.platform === "darwin" ? "en_US.UTF-8" : "C.UTF-8";
+
 /**
  * Runs real Bash in restricted mode, which cannot write files, with no program on its PATH and an empty
  * folder to work in. Only built-in commands can run.
@@ -51,7 +54,7 @@ export class Bash extends Context.Service<
               ["--norc", "--noprofile", "-r", "-c", limits + script],
               {
                 cwd: emptyFolder,
-                env: { PATH: "/nonexistent", LC_ALL: "en_US.UTF-8" },
+                env: { PATH: "/nonexistent", LC_ALL: locale },
                 extendEnv: false,
                 stdin: "ignore",
               },

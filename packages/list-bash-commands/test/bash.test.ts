@@ -10,7 +10,6 @@ const runtime = ManagedRuntime.make(Bash.layer);
 afterAll(() => runtime.dispose());
 
 const { shells } = await runtime.runPromise(Bash);
-const newerShells = shells.filter((shell) => shell !== "/bin/bash");
 
 /** The words after a first fixed one, because `printf` prints an empty word when it gets none. */
 const printed = Effect.fnUntraced(function* (shell: string, words: string) {
@@ -18,6 +17,16 @@ const printed = Effect.fnUntraced(function* (shell: string, words: string) {
   const { stdout } = yield* bash.run(shell, `printf '%s\\0' first ${words}`);
   return stdout.split("\0").slice(1, -1);
 });
+
+/** The Bash 3.2 that macOS ships reads fewer escapes. */
+const newerShells = await runtime.runPromise(
+  Effect.filter(shells, (shell) =>
+    Effect.map(
+      printed(shell, '"$BASH_VERSION"'),
+      ([version = ""]) => !version.startsWith("3."),
+    ),
+  ),
+);
 
 const listedWords = (words: string) =>
   commandsIn(`printf '%s\\0' first ${words}`)[0]?.arguments.slice(3);
@@ -43,8 +52,8 @@ describe("quoting gives the arguments that Bash gives", () => {
     );
   }
 
-  for (const shell of newerShells) {
-    test(
+  for (const shell of shells) {
+    test.skipIf(!newerShells.includes(shell))(
       `in escapes that only newer versions know, on ${shell}`,
       () =>
         runtime.runPromise(
@@ -56,10 +65,6 @@ describe("quoting gives the arguments that Bash gives", () => {
       60_000,
     );
   }
-  test.skipIf(newerShells.length > 0)(
-    "in escapes that only newer versions know: no newer Bash here",
-    () => {},
-  );
 });
 
 describe("every command that Bash starts is in the list", () => {
