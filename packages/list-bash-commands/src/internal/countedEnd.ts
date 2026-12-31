@@ -129,7 +129,7 @@ export const plainEnd = (
   return Option.none();
 };
 
-/** The position after the next such character that has no backslash before it. */
+/** The position after the next such character that isn't escaped. */
 const skipPast = (text: string, from: number, close: '"' | "`"): number => {
   let position = from;
   while (position < text.length && text[position] !== close)
