@@ -10,6 +10,6 @@ Two packages, described in [README.md](README.md).
 - When the packages inside `guard-replay.js` change, update `THIRD_PARTY_LICENSES.md`.
 - To release, merge the new versions in `packages/*/package.json` and wait until `tested` holds that commit. Then run `gh workflow run release.yml --ref tested -f package=NAME` for each package that changed; `guard-replay` contains `list-bash-commands`, so release both when that one changes. A version is public only after the maintainer approves it under **Staged Packages** on npm. npm accepts an upload only while that package's settings there name `release.yml` of this repository as a trusted publisher. Leave `npm publish` off in that setting, because the approval depends on it.
 
-## Goal
+## Design principles
 
-The goals and design principles are those that the project shares with the maintainer's other tools. Where you have the command `agent ops goals`, read what it prints before you choose between two ways or propose new work.
+Where you have the command `agent ops goals`, read the design principles that it prints before you choose between two ways or propose new work.
